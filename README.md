@@ -30,6 +30,34 @@ cd frontend; npm run dev
 http://127.0.0.1:5173/
 ```
 
+也可以使用 Docker Compose 一键启动 MySQL、Hardhat 本地链、后端和前端：
+
+```powershell
+$env:CHAIN_PRIVATE_KEY="<hardhat-dev-private-key>"
+docker compose up --build -d
+```
+
+启动完成后访问：
+
+```text
+http://127.0.0.1:5173/
+```
+
+查看容器状态和日志：
+
+```powershell
+docker compose ps
+docker compose logs -f chain backend frontend
+```
+
+停止服务：
+
+```powershell
+docker compose down
+```
+
+`CHAIN_PRIVATE_KEY` 只用于本地 Hardhat 开发链，请使用本地演示私钥，不要把真实私钥写入仓库。更多容器说明见 `DOCKER.md`。
+
 使用真实 Hardhat 本地链时：
 
 ```powershell
