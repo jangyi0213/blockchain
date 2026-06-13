@@ -1,0 +1,16 @@
+backend/target/
+frontend/node_modules/
+frontend/dist/
+chain/node_modules/
+chain/artifacts/
+chain/cache/
+chain/typechain-types/
+*.log
+*.local
+.env
+.env.*
+!.env.example
+backend/data/
+.playwright-mcp/
+.idea/
+.vscode/

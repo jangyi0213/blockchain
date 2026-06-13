@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/grade_cert?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai}
+    username: ${DB_USERNAME:grade_cert}
+    password: ${DB_PASSWORD:grade_cert}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+app:
+  auth:
+    secret: ${APP_AUTH_SECRET:course-grade-demo-secret}
+    token-ttl-seconds: ${APP_TOKEN_TTL_SECONDS:28800}
+  school-salt: ${APP_SCHOOL_SALT:demo-school-salt}
+
+chain:
+  mode: ${CHAIN_MODE:mock}
+  rpc-url: ${CHAIN_RPC_URL:http://127.0.0.1:8545}
+  contract-address: ${CHAIN_CONTRACT_ADDRESS:}
+  private-key: ${CHAIN_PRIVATE_KEY:}
+  chain-id: ${CHAIN_ID:31337}

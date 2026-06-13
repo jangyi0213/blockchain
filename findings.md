@@ -1,0 +1,38 @@
+# Findings
+
+- Current workspace initially contained only `deep-research-report.md`.
+- The research report recommends a production-oriented FISCO BCOS stack, but the accepted implementation plan narrows the MVP to Hardhat local chain + Spring Boot + Vue3.
+- Available local tools:
+  - Java 17.0.18
+  - Maven 3.9.12
+  - Node.js 24.12.0
+  - npm 11.6.2
+  - Docker 29.1.3 and Docker Compose 2.40.3
+  - Python 3.12.11
+- Official version checks used during planning:
+  - Spring Boot 3.5.x requires Java 17 and Maven 3.6.3+.
+  - Hardhat 3 requires Node.js 22.13.0+.
+  - Vite is suitable for Vue3 TypeScript scaffolding.
+  - Web3j formal releases are available through Maven repositories.
+- Continuation state:
+  - The MVP already includes Hardhat, Spring Boot, Vue3, tests, local H2 fallback, and previous Playwright screenshots.
+  - The workspace is still not a Git repository, so changes need extra local verification and explicit summaries.
+  - The next useful upgrade should make the classroom story more repeatable and inspectable, not simply add another isolated feature.
+- Documentation vs implementation audit:
+  - `deep-research-report.md` defines a complete classroom acceptance path: teacher create -> registrar approve -> issue -> public verify -> revoke/correct -> audit.
+  - `frontend/src/App.vue` implements the five work areas, but the user still has to manually remember and perform the full acceptance path.
+  - `frontend/src/api.ts` exposes only business operations; there is no frontend-facing system overview/readiness endpoint yet.
+  - High-impact next slice: add a guided demonstration cockpit plus backend system overview so a reviewer can see data counts, chain mode, contract address, and run the golden path repeatably.
+- Backend/frontend structure notes:
+  - `AuthInterceptor` currently allows `/api/auth/login` and `/api/verify` without login; a public `/api/system/overview` endpoint would need to be whitelisted if it should load before or independent of account switching.
+  - `application.yml` already exposes non-secret chain properties (`mode`, `rpc-url`, `contract-address`, `chain-id`) through config; never expose `private-key`.
+  - Current CSS is already a restrained school-admin dashboard style; the upgrade should preserve dense workbench ergonomics rather than introduce a landing page.
+- Implementation choice for Phase 8:
+  - Backend will add `/api/system/overview` with counts, chain mode, RPC URL, chain ID, contract address presence, and readiness status.
+  - Frontend will add a first-tab demo cockpit with operational metrics and a one-click golden path that logs in as teacher/registrar, creates a unique grade, approves it, issues a credential, and verifies it.
+  - Documentation will add a concise course demonstration runbook so the project can be handed to a reviewer without reading implementation notes first.
+- Subagent audit confirmed the same top priority: guided classroom golden path plus system overview. It also identified later candidates: richer verification proof, chain anchoring retry, security-mode labeling, and broader negative tests.
+- Verification proof audit:
+  - `ChainVerifyResult` already carries chain-side status, issuer, metadata URI, and supersedes from both `MockChainGateway` and `Web3jChainGateway`.
+  - `VerifyDtos.VerifyResponse` currently drops those fields, so the frontend can only show `VALID`, `txHash`, `blockNo`, and digest.
+  - Minimal high-value upgrade: pass the existing chain proof fields through `VerificationService` and display them in the public verification result panel.

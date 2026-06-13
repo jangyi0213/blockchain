@@ -1,0 +1,81 @@
+name: grade-cert
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: grade-cert-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: grade_cert
+      MYSQL_USER: grade_cert
+      MYSQL_PASSWORD: grade_cert
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - grade-cert-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  chain:
+    build:
+      context: ./chain
+    container_name: grade-cert-hardhat
+    environment:
+      CHAIN_RPC_URL: http://127.0.0.1:8545
+      CHAIN_CONTRACT_ENV_FILE: /chain-state/contract.env
+    volumes:
+      - chain-state:/chain-state
+    ports:
+      - "8545:8545"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:8545',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',method:'eth_chainId',params:[],id:1})}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    container_name: grade-cert-backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      chain:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/grade_cert?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      DB_USERNAME: grade_cert
+      DB_PASSWORD: grade_cert
+      CHAIN_MODE: web3j
+      CHAIN_RPC_URL: http://chain:8545
+      CHAIN_CONTRACT_ENV_FILE: /chain-state/contract.env
+      CHAIN_PRIVATE_KEY: ${CHAIN_PRIVATE_KEY:?Set CHAIN_PRIVATE_KEY to a funded Hardhat development key before starting docker compose}
+      CHAIN_ID: 31337
+    volumes:
+      - chain-state:/chain-state:ro
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: grade-cert-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+volumes:
+  grade-cert-mysql:
+  chain-state:

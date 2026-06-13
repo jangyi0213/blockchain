@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:grade_cert;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+
+app:
+  auth:
+    secret: test-secret
+    token-ttl-seconds: 28800
+  school-salt: test-school-salt
+
+chain:
+  mode: mock
+
